@@ -9,7 +9,9 @@
     },
     "cv_roc_auc": 0.95,
     "model_version": "SAMPLE ONLY",
-    "refreshed": "2026-11-20"
+    "refreshed": "2026-11-20",
+    "tier_cuts": [0, 50, 75, 100]
+    
   },
   "institutions": [
     {
