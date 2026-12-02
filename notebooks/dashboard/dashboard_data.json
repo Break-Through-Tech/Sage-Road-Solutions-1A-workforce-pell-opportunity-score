@@ -289618,44 +289618,105 @@
   ],
   "model": {
     "test_metrics": {
-      "accuracy": 0.93,
-      "precision": 0.95,
-      "recall": 0.94,
-      "f1": 0.94,
-      "roc_auc": 0.95
+      "accuracy": 0.9330960854092528,
+      "precision": 0.9666357738646896,
+      "recall": 0.9473206176203453,
+      "f1": 0.956880733944954,
+      "roc_auc": 0.9707233854390748
     },
     "confusion_matrix": {
-      "tn": 50,
-      "fp": 5,
-      "fn": 8,
-      "tp": 37
+      "tn": 268,
+      "fp": 36,
+      "fn": 58,
+      "tp": 1043
     },
     "cv_comparison": [
       {
-        "model": "LightGBM",
-        "accuracy": 0.92,
-        "roc_auc": 0.95
+        "model": "Always 'meets' (dummy)",
+        "accuracy": 0.783,
+        "roc_auc": 0.5
+      },
+      {
+        "model": "XGBoost - numeric only",
+        "accuracy": 0.917,
+        "roc_auc": 0.952
+      },
+      {
+        "model": "XGBoost - text + numeric",
+        "accuracy": 0.917,
+        "roc_auc": 0.952
+      },
+      {
+        "model": "LightGBM - numeric only",
+        "accuracy": 0.918,
+        "roc_auc": 0.951
+      },
+      {
+        "model": "LightGBM - text + numeric",
+        "accuracy": 0.919,
+        "roc_auc": 0.953
+      },
+      {
+        "model": "LR text + numeric (baseline notebook)",
+        "accuracy": 0.888,
+        "roc_auc": 0.942
       }
     ],
     "global_importance": [
       {
-        "label": "Local demand",
-        "value": 0.31
+        "label": "field's national earnings",
+        "value": 0.8928705300247395
       },
       {
-        "label": "Program completion",
-        "value": 0.24
+        "label": "share of Pell students",
+        "value": 0.4767973611215234
+      },
+      {
+        "label": "local wage level",
+        "value": 0.44088762276032684
+      },
+      {
+        "label": "field of study",
+        "value": 0.3380313366819102
+      },
+      {
+        "label": "tuition vs. wages",
+        "value": 0.15368468400929605
+      },
+      {
+        "label": "program share of school",
+        "value": 0.07860409326036434
+      },
+      {
+        "label": "field's expected earnings value",
+        "value": 0.07429342529424994
+      },
+      {
+        "label": "program size",
+        "value": 0.06825849014168978
+      },
+      {
+        "label": "school completion rate",
+        "value": 0.06038683559487218
+      },
+      {
+        "label": "field group's national earnings",
+        "value": 0.05195292000899618
       }
     ]
   },
   "fairness": [
     {
-      "group": "Public",
-      "score_gap": -15.9
+      "group": "Private for-profit",
+      "score_gap": -8.12168149452804
     },
     {
-      "group": "Private",
-      "score_gap": 15.9
+      "group": "Private non-profit",
+      "score_gap": 7.36971632428174
+    },
+    {
+      "group": "Public",
+      "score_gap": 11.128486327991588
     }
   ]
 }
