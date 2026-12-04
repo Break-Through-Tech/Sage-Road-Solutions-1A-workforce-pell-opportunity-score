@@ -57,6 +57,23 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--bg)}
 #regList .br{padding-right:12px}
 .leg{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:var(--c)}
+.state-map-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.state-map-tabs .btn{padding:6px 9px;font-size:12px}
+.state-map-label{margin:0 0 8px;color:var(--mut);font-size:13px}
+.state-map-scroll{overflow-x:auto;padding:2px 2px 8px}
+.state-tile-grid{display:grid;gap:4px;width:max-content}
+.map-tile{width:38px;height:38px;padding:2px;border:1px solid var(--line);border-radius:5px;font:600 11px inherit;font-family:inherit;cursor:pointer}
+.map-tile small{display:block;font-size:9px;line-height:1.05}
+.map-tile.selected{outline:2px solid var(--ink);outline-offset:1px}
+.map-score-high{background:var(--hi);color:#fff}
+.map-score-medium-high{background:var(--acc);color:#fff}
+.map-score-medium-low{background:var(--md);color:#241a00}
+.map-score-low{background:var(--lo);color:#fff}
+.map-no-data{background:var(--line);color:var(--ink)}
+.state-map-legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:12px}
+.map-legend-item{display:flex;align-items:center;gap:5px}
+.map-legend-swatch{display:inline-block;width:11px;height:11px;border:1px solid var(--line);border-radius:2px}
+.state-map-note{margin:10px 0 0;color:var(--mut);font-size:12px}
 .donut{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .ph{border:1.5px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:20px;min-height:200px}
 .ok{color:var(--hi);font-weight:600}.warn{color:var(--md);font-weight:600}
@@ -135,20 +152,36 @@ tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--bg)}
   </div>
   <div class="grid g2">
     <div class="card">
-      <h3>Map of opportunity</h3>
-      <div class="ph" style="min-height:300px">
-        Map not available yet. State-level scores are available in the ranking beside this card.
-      </div>
-    </div>
+  <h3>Average opportunity score</h3>
+  <div id="stateMapTabs" class="state-map-tabs" role="group" aria-label="Map area">
+    <button class="btn p" type="button" data-map-view="states" aria-pressed="true">50 States</button>
+    <button class="btn" type="button" data-map-view="dc" aria-pressed="false">DC</button>
+    <button class="btn" type="button" data-map-view="caribbean" aria-pressed="false">Caribbean</button>
+    <button class="btn" type="button" data-map-view="pacific" aria-pressed="false">Pacific Islands</button>
+  </div>
+  <p id="stateMapLabel" class="state-map-label">50 States</p>
+  <div class="state-map-scroll">
+    <div id="stateMapTiles" class="state-tile-grid" role="group" aria-label="Score tiles"></div>
+  </div>
+  <div class="state-map-legend" aria-label="Average score legend">
+    <span class="map-legend-item"><i class="map-legend-swatch map-score-high"></i>55-100</span>
+    <span class="map-legend-item"><i class="map-legend-swatch map-score-medium-high"></i>45-54.9</span>
+    <span class="map-legend-item"><i class="map-legend-swatch map-score-medium-low"></i>35-44.9</span>
+    <span class="map-legend-item"><i class="map-legend-swatch map-score-low"></i>0-34.9</span>
+    <span class="map-legend-item"><i class="map-legend-swatch map-no-data"></i>N/A</span>
+  </div>
+  <p id="stateMapNote" class="state-map-note"></p>
+</div>
+
     <div class="card" style="height:386px; display:flex; flex-direction:column; min-height:0">
-      <h3>States ranked</h3>
+      <h3>States and areas ranked</h3>
       <div id="regList" style="flex:1; min-height:0; overflow-y:auto;"></div>
     </div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h3>County and labor-market context</h3>
-    <p style="color:var(--mut);margin:0">Not available yet; local context data is not included in this dashboard.</p>
-  </div>
+ <div class="card" style="margin-top:14px">
+ <h3 id="regTitle">Area profile</h3>
+  <div id="regCtx"></div>
+</div>
 </section>
 <section class="view" id="v-programs">
   <div class="top"><div><h1>Programs</h1><p>Certificate programs mapped to occupations (CIP to SOC crosswalk)</p></div></div>
@@ -291,6 +324,9 @@ const R = DATA.states.map(row => ({
   avgScore: row.avg_score,
   nInstitutions: row.n_institutions
 }));
+let selectedState = R.length
+  ? [...R].sort((a, b) => b.avgScore - a.avgScore)[0].state
+  : "";
 
 // Map the sample program fields for the Programs table.
 const P = DATA.programs.map(row => ({
@@ -357,7 +393,7 @@ function detail(){const r=sel;H($('#detail'),`<h2 style="margin:0 0 8px">${escap
 )}
 <div class="row" style="margin-top:12px"><button class="btn p" data-go="programs">View programs</button><button class="btn" data-go="regions">View state</button></div>`)}
 
-const INSTITUTIONS_PER_PAGE = 10;
+const INSTITUTIONS_PER_PAGE = 15;
 let institutionPage = 0;
 
 function list() {
@@ -443,21 +479,211 @@ $('#csvBtn').onclick=()=>{const b=new Blob(['name,state,type,score\n'+I.map(r =>
 ).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='opportunity_scores.csv';a.click()};
 // regions
 // Render the States ranked list using named state fields.
-function regs(){
-  const rows=[...R].sort((a,b)=>b.avgScore-a.avgScore);
+function renderStateContext() {
+  const stateInstitutions = I.filter(row => row.st === selectedState);
+  const total = stateInstitutions.length;
+  const stateSummary = R.find(row => row.state === selectedState);
+  const programTotal = stateInstitutions.reduce(
+    (sum, row) => sum + (Number.isFinite(row.prog) ? row.prog : 0),
+    0
+  );
 
-  H($('#regList'),rows.map(r=>`
-    <div class="br">
-      <span>${r.state}</span>
-      <div class="bar"><i style="width:${r.avgScore}%"></i></div>
-      <em>${r.avgScore.toFixed(1)}</em>
+  const tiers = ["High", "Medium", "Low", "Not enough data"];
+  const tierMarkup = tiers.map(tier => {
+    const count = stateInstitutions.filter(
+      row => tierForInstitution(row) === tier
+    ).length;
+    const percent = total ? (count / total * 100).toFixed(1) : "0.0";
+    return `<li>${tier}: ${count.toLocaleString()} (${percent}%)</li>`;
+  }).join("");
+
+  const controls = [
+    "Public",
+    "Private non-profit",
+    "Private for-profit",
+    "Unknown"
+  ];
+  const controlMarkup = controls.map(control => {
+    const count = stateInstitutions.filter(
+      row => row.ownership === control
+    ).length;
+    const percent = total ? (count / total * 100).toFixed(1) : "0.0";
+    return `<li>${control}: ${count.toLocaleString()} (${percent}%)</li>`;
+  }).join("");
+
+  const topSchools = stateInstitutions
+    .filter(row => Number.isFinite(row.score))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const topSchoolMarkup = topSchools.length
+    ? `<ol>${topSchools.map(row =>
+        `<li>${escapeHtml(row.name)}: ${row.score.toFixed(1)}</li>`
+      ).join("")}</ol>`
+    : "<p>No scored institutions are available for this state.</p>";
+
+  const averageScore =
+    stateSummary && Number.isFinite(stateSummary.avgScore)
+      ? stateSummary.avgScore.toFixed(1)
+      : "N/A";
+$("#regTitle").textContent = `Area profile: ${selectedState || "N/A"}`;
+  H($("#regCtx"), `
+    <div class="grid g3">
+      <div class="card kpi"><b>${total.toLocaleString()}</b><span>Institutions</span></div>
+      <div class="card kpi"><b>${programTotal.toLocaleString()}</b><span>Programs represented</span></div>
+      <div class="card kpi"><b>${averageScore}</b><span>Average opportunity score</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div><h4>Opportunity-score tier mix</h4><ul>${tierMarkup}</ul></div>
+      <div><h4>Public/private mix</h4><ul>${controlMarkup}</ul></div>
+      <div><h4>Top schools by score</h4>${topSchoolMarkup}</div>
+    </div>
+  `);
+}
+
+function regs() {
+  const rows = [...R].sort((a, b) => b.avgScore - a.avgScore);
+
+  H($("#regList"), rows.map(row => `
+    <div class="br" data-state="${row.state}" role="button" tabindex="0"
+         aria-pressed="${row.state === selectedState}" style="cursor:pointer">
+      <span>${row.state}</span>
+      <div class="bar"><i style="width:${row.avgScore}%"></i></div>
+      <em>${row.avgScore.toFixed(1)}</em>
     </div>
     <div style="color:var(--mut);font-size:12.5px;margin:-4px 0 4px">
-      ${r.nInstitutions} institutions
+      ${row.nInstitutions} institutions
     </div>
-  `).join(''));
+  `).join(""));
 }
+const stateMapViews = {
+  states: {
+    label: "50 States",
+    codes: ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"],
+    columns: 13,
+    rows: 7,
+    positions: {
+      WA:[1,1], MT:[3,1], ND:[5,1], MN:[6,1], WI:[7,1], MI:[8,1], VT:[11,1], NH:[12,1], ME:[13,1],
+      OR:[1,2], ID:[2,2], SD:[4,2], IA:[5,2], IL:[6,2], IN:[7,2], OH:[8,2], PA:[9,2], NY:[10,2], MA:[11,2], CT:[12,2], RI:[13,2],
+      CA:[1,3], NV:[2,3], WY:[3,3], NE:[4,3], MO:[5,3], KY:[6,3], WV:[7,3], VA:[8,3], NJ:[10,3], DE:[11,3], MD:[12,3],
+      AZ:[2,4], UT:[3,4], CO:[4,4], KS:[5,4], AR:[6,4], TN:[7,4], NC:[9,4],
+      NM:[3,5], OK:[4,5], LA:[5,5], MS:[6,5], AL:[7,5], SC:[9,5], GA:[10,5],
+      TX:[4,6], FL:[10,6], AK:[1,7], HI:[2,7]
+    },
+    note: "Tiles are arranged as a simplified map, not to scale. SD has no row in the current JSON and is shown as N/A."
+  },
+  dc: {
+    label: "District of Columbia",
+    codes: ["DC"],
+    columns: 1,
+    rows: 1,
+    positions: { DC:[1,1] },
+    note: "DC is shown separately because it is not a state."
+  },
+  caribbean: {
+    label: "Caribbean",
+    codes: ["PR","VI"],
+    columns: 2,
+    rows: 1,
+    positions: { PR:[1,1], VI:[2,1] },
+    note: "Puerto Rico (PR) and the U.S. Virgin Islands (VI); tiles are grouped regionally, not to scale."
+  },
+  pacific: {
+    label: "Pacific Islands",
+    codes: ["AS","GU","MP","FM","MH","PW"],
+    columns: 5,
+    rows: 3,
+    positions: { GU:[1,1], MP:[2,1], FM:[3,2], MH:[4,2], PW:[2,3], AS:[5,3] },
+    note: "AS, GU, and MP are U.S. island areas. FM, MH, and PW are independent Freely Associated States, not U.S. territories. Tiles are grouped regionally, not to scale."
+  }
+};
+
+let activeMapView = "states";
+
+function mapScoreClass(score) {
+  if (score === null) return "map-no-data";
+  if (score >= 55) return "map-score-high";
+  if (score >= 45) return "map-score-medium-high";
+  if (score >= 35) return "map-score-medium-low";
+  return "map-score-low";
+}
+
+function renderStateMap() {
+  const view = stateMapViews[activeMapView];
+  const rowsByCode = new Map(R.map(row => [row.state, row]));
+
+  $("#stateMapLabel").textContent = view.label;
+  $("#stateMapNote").textContent = view.note;
+  $("#stateMapTiles").style.gridTemplateColumns =
+    `repeat(${view.columns}, 38px)`;
+  $("#stateMapTiles").style.gridTemplateRows =
+    `repeat(${view.rows}, 38px)`;
+
+  const tiles = view.codes.map(code => {
+    const row = rowsByCode.get(code);
+    const score = row && Number.isFinite(row.avgScore) ? row.avgScore : null;
+    const scoreText = score === null ? "N/A" : score.toFixed(1);
+    const scoreDescription = score === null
+      ? "no score data"
+      : `average score ${scoreText}`;
+    const [column, gridRow] = view.positions[code];
+
+    return `<button type="button"
+      class="map-tile ${mapScoreClass(score)}${code === selectedState ? " selected" : ""}"
+      data-state="${code}"
+      style="grid-column:${column};grid-row:${gridRow}"
+      aria-label="${code}: ${scoreDescription}"
+      title="${code}: ${scoreText}">${code}<small>${scoreText}</small></button>`;
+  }).join("");
+
+  H($("#stateMapTiles"), tiles);
+
+  $("#stateMapTabs").querySelectorAll("[data-map-view]").forEach(button => {
+    const active = button.dataset.mapView === activeMapView;
+    button.classList.toggle("p", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+$("#regList").addEventListener("click", event => {
+  const row = event.target.closest("[data-state]");
+  if (!row) return;
+  selectedState = row.dataset.state;
+  activeMapView = "states";
+  regs();
+  renderStateContext();
+  renderStateMap();
+});
+
+$("#regList").addEventListener("keydown", event => {
+  if (
+    event.target.matches("[data-state]") &&
+    (event.key === "Enter" || event.key === " ")
+  ) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
+
+$("#stateMapTabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-map-view]");
+  if (!button) return;
+  activeMapView = button.dataset.mapView;
+  renderStateMap();
+});
+
+$("#stateMapTiles").addEventListener("click", event => {
+  const tile = event.target.closest("[data-state]");
+  if (!tile) return;
+  selectedState = tile.dataset.state;
+  regs();
+  renderStateContext();
+  renderStateMap();
+});
+
 regs();
+renderStateContext();
+renderStateMap();
 // programs
 // This safely displays only the first 200 matching programs.; show N/A when hours are missing.
 function progs(){
