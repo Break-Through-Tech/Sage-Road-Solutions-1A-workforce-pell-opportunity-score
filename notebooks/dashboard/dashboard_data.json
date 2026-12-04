@@ -10,7 +10,7 @@
     },
     "cv_roc_auc": 0.951,
     "model_version": "Real opportunity-score records",
-    "refreshed": "2026-12-02",
+    "refreshed": "2026-12-04",
     "tier_cuts": [
       0,
       50,
