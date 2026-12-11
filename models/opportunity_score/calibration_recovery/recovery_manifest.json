@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "recovery_version": "calibration-recovery-v1",
+  "created_at_utc": "2026-12-11T17:53:41.735845+00:00",
+  "status": "exported_pending_reload_validation",
+  "purpose": "Restore consistency between the current LightGBM predictions, isotonic calibration, composite Opportunity Scores, and explanations.",
+  "environment": {
+    "python": "3.12.1",
+    "python_executable": "/Users/cindyambriz/Sage-Road-Solutions-1A-workforce-pell-opportunity-score/.venv-model/bin/python",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.6.0"
+  },
+  "source_artifacts": {
+    "predictions": {
+      "path": "models/lgbm_xgboost/lgbm_predictions.csv",
+      "sha256": "2c93cef13ce578c1f495c6d9eef50470462a64217a600f50537955c5bb1be2bc",
+      "size_bytes": 3758016
+    },
+    "model": {
+      "path": "models/lgbm_xgboost/lgbm_model.joblib",
+      "sha256": "128667c733b7d344af36ceb50d98c3c8d80e15c600ee9d65f37df390fd47663c",
+      "size_bytes": 1997990
+    },
+    "cv_results": {
+      "path": "models/lgbm_xgboost/lgbm_cv_results.csv",
+      "sha256": "956b96919358fa4477b3f91f0614bd08308ddfb549b631de3f0988764feea634",
+      "size_bytes": 602
+    },
+    "test_results": {
+      "path": "models/lgbm_xgboost/lgbm_test_results.csv",
+      "sha256": "d3289d2cc006216aa00e13063244b8e73aae3ff1d2aae6524a5ca48c07bf9c4e",
+      "size_bytes": 173
+    },
+    "best_params": {
+      "path": "models/lgbm_xgboost/best_params.json",
+      "sha256": "a305f798274443c08885d870b704e40785e8679a8fe2725f8eb667e77093f3cb",
+      "size_bytes": 577
+    },
+    "opportunity_scores": {
+      "path": "models/opportunity_score/opportunity_scores.csv",
+      "sha256": "cf5f6b653732a72f9942eec215d429f1ea3ec647027bf280df4f2b148ef90042",
+      "size_bytes": 15738459
+    },
+    "earnings_calibrator": {
+      "path": "models/opportunity_score/earnings_calibrator.joblib",
+      "sha256": "883fa16777366017ad41e1f0ce1ee9b360d87210137e9cef9a028579f793dadb",
+      "size_bytes": 1895
+    },
+    "score_config": {
+      "path": "models/opportunity_score/score_config.json",
+      "sha256": "97eed3ca92e9330fa47619bc4730e2737a609d501cfbb9be484788119757b075",
+      "size_bytes": 177
+    },
+    "model_features": {
+      "path": "data/processed/model/model_features.csv",
+      "sha256": "ae4f6a3994cf0508bd13d335b7dc711b142d0cc17b6e85ea872509d2e04fbaff",
+      "size_bytes": 28812590
+    },
+    "feature_dictionary": {
+      "path": "data/processed/model/feature_dictionary.csv",
+      "sha256": "f2163689019b13c446e38e0b881bf47a20cde222d862f0d82b50bb379fea8cc6",
+      "size_bytes": 19071
+    },
+    "gbm_notebook": {
+      "path": "notebooks/modeling/lgbm_xgboost/gbm.ipynb",
+      "sha256": "ecc6a84d9d69520faa141a6068bf810693edfebdfb8ead62c8d9e0f6cb23df52",
+      "size_bytes": 2457062
+    },
+    "dashboard_export_notebook": {
+      "path": "notebooks/dashboard/dashboard_data_export.ipynb",
+      "sha256": "96e56ffb01b60877048b15163c48bf21c49e2a0b807f870607016e7ec7949499",
+      "size_bytes": 2411548
+    }
+  },
+  "recovered_artifacts": {
+    "recovered_calibrator": {
+      "path": "models/opportunity_score/calibration_recovery/earnings_calibrator.joblib",
+      "filename": "earnings_calibrator.joblib",
+      "sha256": "8cdd9d269ed9f9b5f849e3f228cf273b44099a357acb79b5b0c04b80311fe21d",
+      "size_bytes": 1352
+    },
+    "recovered_opportunity_scores": {
+      "path": "models/opportunity_score/calibration_recovery/opportunity_scores.csv",
+      "filename": "opportunity_scores.csv",
+      "sha256": "7ba59c7ada9b19814edb1511bc137ceacd4b0dbd501aff29e721579f38629a3b",
+      "size_bytes": 15722365
+    },
+    "recovered_score_config": {
+      "path": "models/opportunity_score/calibration_recovery/score_config.json",
+      "filename": "score_config.json",
+      "sha256": "46836934843f4d48b3713c138c8f475ac29f7eb958d1a68f07c44821795eb3b1",
+      "size_bytes": 178
+    },
+    "calibration_validation": {
+      "path": "models/opportunity_score/calibration_recovery/calibration_validation.json",
+      "filename": "calibration_validation.json",
+      "sha256": "d4be3f247aff4b389ceb8af9edcfaa9f876c76de70be11510c71c1ae14f854eb",
+      "size_bytes": 8007
+    }
+  },
+  "methodology": {
+    "calibration_method": "IsotonicRegression",
+    "calibrator_parameters": {
+      "out_of_bounds": "clip",
+      "y_min": 0,
+      "y_max": 1,
+      "increasing": true
+    },
+    "calibration_input": "p_vae_raw",
+    "calibration_target": "vae_positive_local",
+    "calibration_training_split": "train",
+    "training_probability_source": "p_vae_oof",
+    "nontraining_probability_source": "p_vae_gbm",
+    "cross_fitting_method": "GroupKFold",
+    "cross_fitting_folds": 5,
+    "cross_fitting_group": "unitid",
+    "classification_threshold": 0.5,
+    "ready_threshold": 0.7,
+    "borderline_threshold": 0.3,
+    "calibration_bins": 10,
+    "weights": {
+      "earnings": 0.4,
+      "completion": 0.2,
+      "placement": 0.2,
+      "demand": 0.2
+    },
+    "tier_cuts": [
+      0,
+      50,
+      75,
+      100
+    ],
+    "tier_labels": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "minimum_scoring_components": 3,
+    "earnings_tie_break": 1e-09,
+    "missing_component_handling": "Renormalize weights across available components",
+    "percentile_population": "All programs with available component values",
+    "heldout_targets_used_for_fitting": false,
+    "heldout_targets_used_for_method_selection": false,
+    "lightgbm_retrained": false
+  },
+  "evaluation_policy": {
+    "primary_probability_metric": "brier_score",
+    "secondary_probability_metrics": [
+      "log_loss",
+      "expected_calibration_error",
+      "calibration_bias"
+    ],
+    "discrimination_metric": "roc_auc",
+    "classification_threshold": 0.5,
+    "ece_bins": 10,
+    "ece_bin_strategy": "equal_width",
+    "training_evaluation": "Institution-grouped cross-fitted calibration",
+    "heldout_evaluation": "Final calibrator fitted on training OOF only",
+    "score_only_evaluation": "Probability distributions only; outcomes unavailable",
+    "require_all_metrics_to_improve": false,
+    "allow_heldout_method_selection": false,
+    "report_unfavorable_results": true,
+    "fully_nested_cross_validation": false
+  },
+  "population": {
+    "n_programs": 26678,
+    "n_institutions": 3075,
+    "n_training_programs": 5619,
+    "n_heldout_programs": 1405,
+    "n_score_only_programs": 19654,
+    "n_calibration_training_institutions": 1642,
+    "n_usable_composite_scores": 24353,
+    "n_insufficient_component_scores": 2325
+  },
+  "calibrator": {
+    "method": "IsotonicRegression",
+    "n_thresholds": 76,
+    "training_probability_source": "Training out-of-fold LightGBM predictions",
+    "training_program_probability_method": "Five-fold institution-grouped cross-fitting",
+    "nontraining_probability_method": "Final isotonic calibrator",
+    "production_audit_mapping_error": 0.0
+  },
+  "scoring_configuration": {
+    "weights": {
+      "earnings": 0.4,
+      "completion": 0.2,
+      "placement": 0.2,
+      "demand": 0.2
+    },
+    "tier_cuts": [
+      0,
+      50,
+      75,
+      100
+    ],
+    "min_parts": 3
+  },
+  "opportunity_tier_distribution": {
+    "Low": 12034,
+    "Medium": 10628,
+    "Not enough data": 2325,
+    "High": 1691
+  },
+  "confidence_distribution": {
+    "Low": 18626,
+    "Medium": 7180,
+    "High": 872
+  },
+  "heldout_evaluation": {
+    "raw": {
+      "brier_score": 0.05357557270061998,
+      "log_loss": 0.18871460423202738,
+      "expected_calibration_error": 0.027920673914351667,
+      "absolute_calibration_bias": 0.024679911504609353,
+      "roc_auc": 0.9707233854390747,
+      "accuracy": 0.9330960854092527,
+      "precision": 0.9666357738646896,
+      "recall": 0.9473206176203451,
+      "f1": 0.9568807339449541,
+      "balanced_accuracy": 0.9144497824943831
+    },
+    "recovered": {
+      "brier_score": 0.05144787638255671,
+      "log_loss": 0.17776862506076682,
+      "expected_calibration_error": 0.023154579074924152,
+      "absolute_calibration_bias": 0.01176913139457425,
+      "roc_auc": 0.9709160930254792,
+      "accuracy": 0.9316725978647686,
+      "precision": 0.9572338489535942,
+      "recall": 0.9554950045413261,
+      "f1": 0.9563636363636364,
+      "balanced_accuracy": 0.9004448706917156
+    },
+    "raw_confusion_matrix": [
+      [
+        268,
+        36
+      ],
+      [
+        58,
+        1043
+      ]
+    ],
+    "recovered_confusion_matrix": [
+      [
+        257,
+        47
+      ],
+      [
+        49,
+        1052
+      ]
+    ],
+    "relative_brier_improvement_pct": 3.9713925783916944
+  },
+  "validation": {
+    "previous_checks_passed": 325,
+    "previous_checks_total": 325,
+    "independent_checks_passed": 46,
+    "independent_checks_total": 46,
+    "maximum_probability_reconstruction_error": 0.0,
+    "maximum_composite_reconstruction_error": 0.0,
+    "maximum_shap_additivity_error": 2.4868995751603507e-14,
+    "saved_artifact_reload_validation_completed": false
+  },
+  "interpretation": {
+    "earnings_target_is_official_eligibility": false,
+    "composite_score_is_probability": false,
+    "confidence_is_statistical_confidence": false,
+    "shap_explains_raw_model_log_odds": true,
+    "shap_explains_calibrated_probability": false,
+    "shap_explains_composite_score": false,
+    "insufficient_component_scores_usable": false
+  },
+  "limitations": [
+    "The original LightGBM hyperparameter selection and OOF evaluation are not fully nested.",
+    "Calibration cross-fitting separates institutions at the calibration stage but does not regenerate underlying LightGBM OOF predictions.",
+    "Potential aggregate earnings feature leakage remains outside the scope of calibration recovery.",
+    "Score-only programs have no observed target outcomes and cannot support direct accuracy or calibration evaluation.",
+    "The earnings target is a locally adjusted earnings benchmark proxy rather than an official Workforce Pell eligibility determination.",
+    "Composite opportunity scores are relative percentile-based indices, not probabilities.",
+    "Confidence classifications represent source availability rather than statistical confidence.",
+    "Program length and sub-baccalaureate flags are screening indicators rather than complete regulatory eligibility determinations.",
+    "The held-out dataset has previously been evaluated and is not a newly collected independent confirmation dataset."
+  ],
+  "preservation": {
+    "lightgbm_retrained": false,
+    "heldout_targets_used_for_fitting": false,
+    "heldout_targets_used_for_method_selection": false,
+    "original_artifacts_modified": false,
+    "original_artifacts_overwritten": false,
+    "dashboard_integration_completed": false
+  }
+}

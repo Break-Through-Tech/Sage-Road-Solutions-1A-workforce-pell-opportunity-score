@@ -1,0 +1,229 @@
+{
+  "status": "passed",
+  "population": {
+    "n_programs": 26678,
+    "n_institutions": 3075,
+    "n_training_programs": 5619,
+    "n_heldout_programs": 1405,
+    "n_score_only_programs": 19654,
+    "n_usable_composite_scores": 24353,
+    "n_insufficient_component_scores": 2325
+  },
+  "numerical_validation": {
+    "maximum_probability_error": 0.0,
+    "maximum_nontraining_probability_error": 0.0,
+    "maximum_composite_score_error": 0.0,
+    "maximum_shap_additivity_error": 2.4868995751603507e-14,
+    "maximum_calibrator_roundtrip_error": 0.0
+  },
+  "evaluation": {
+    "raw_heldout_metrics": {
+      "brier_score": 0.05357557270061998,
+      "log_loss": 0.18871460423202738,
+      "expected_calibration_error": 0.027920673914351667,
+      "absolute_calibration_bias": 0.024679911504609353,
+      "roc_auc": 0.9707233854390747,
+      "accuracy": 0.9330960854092527,
+      "precision": 0.9666357738646896,
+      "recall": 0.9473206176203451,
+      "f1": 0.9568807339449541,
+      "balanced_accuracy": 0.9144497824943831
+    },
+    "recovered_heldout_metrics": {
+      "brier_score": 0.05144787638255671,
+      "log_loss": 0.17776862506076682,
+      "expected_calibration_error": 0.023154579074924152,
+      "absolute_calibration_bias": 0.01176913139457425,
+      "roc_auc": 0.9709160930254792,
+      "accuracy": 0.9316725978647686,
+      "precision": 0.9572338489535942,
+      "recall": 0.9554950045413261,
+      "f1": 0.9563636363636364,
+      "balanced_accuracy": 0.9004448706917156
+    },
+    "raw_confusion_matrix": [
+      [
+        268,
+        36
+      ],
+      [
+        58,
+        1043
+      ]
+    ],
+    "recovered_confusion_matrix": [
+      [
+        257,
+        47
+      ],
+      [
+        49,
+        1052
+      ]
+    ],
+    "relative_brier_improvement_pct": 3.9713925783916944
+  },
+  "opportunity_tier_distribution": {
+    "Low": 12034,
+    "Medium": 10628,
+    "Not enough data": 2325,
+    "High": 1691
+  },
+  "confidence_distribution": {
+    "Low": 18626,
+    "Medium": 7180,
+    "High": 872
+  },
+  "export_validation": {
+    "n_columns": 29,
+    "n_rows": 26678,
+    "csv_size_bytes": 15722365,
+    "csv_roundtrip_fields_verified": 29,
+    "preserved_nonkey_fields_verified": 20,
+    "original_artifacts_unchanged": true,
+    "recovery_artifacts_exported": false
+  },
+  "validation": {
+    "previous_stages": [
+      {
+        "stage": "R1 - Environment setup",
+        "n_checks": 23,
+        "n_passed": 23,
+        "n_failed": 0
+      },
+      {
+        "stage": "R2.1 - Original source inspection",
+        "n_checks": 16,
+        "n_passed": 16,
+        "n_failed": 0
+      },
+      {
+        "stage": "R2.1A - Source inspection correction",
+        "n_checks": 11,
+        "n_passed": 11,
+        "n_failed": 0
+      },
+      {
+        "stage": "R2.2 - Scoring input verification",
+        "n_checks": 29,
+        "n_passed": 29,
+        "n_failed": 0
+      },
+      {
+        "stage": "R2.3 - Recovery methodology",
+        "n_checks": 35,
+        "n_passed": 35,
+        "n_failed": 0
+      },
+      {
+        "stage": "R3 - Calibrator fitting",
+        "n_checks": 37,
+        "n_passed": 37,
+        "n_failed": 0
+      },
+      {
+        "stage": "R4 - Probability generation",
+        "n_checks": 40,
+        "n_passed": 40,
+        "n_failed": 0
+      },
+      {
+        "stage": "R5 - Calibration evaluation",
+        "n_checks": 34,
+        "n_passed": 34,
+        "n_failed": 0
+      },
+      {
+        "stage": "R6 - Composite score regeneration",
+        "n_checks": 33,
+        "n_passed": 33,
+        "n_failed": 0
+      },
+      {
+        "stage": "R7.1 - Model reason reconstruction",
+        "n_checks": 31,
+        "n_passed": 31,
+        "n_failed": 0
+      },
+      {
+        "stage": "R7.2 - Program explanation regeneration",
+        "n_checks": 36,
+        "n_passed": 36,
+        "n_failed": 0
+      }
+    ],
+    "previous_checks_passed": 325,
+    "previous_checks_total": 325,
+    "independent_checks_passed": 46,
+    "independent_checks_total": 46,
+    "independent_checks": {
+      "All previous recovery checks passed": true,
+      "All four program populations preserved": true,
+      "All 3075 institutions preserved": true,
+      "No duplicate program identifiers": true,
+      "Training population preserved": true,
+      "Held-out population preserved": true,
+      "Score-only population preserved": true,
+      "Calibration uses 1642 training institutions": true,
+      "All training probabilities finite": true,
+      "Every training program calibrated exactly once": true,
+      "Five independent calibration folds reconstructed": true,
+      "No calibration fold institution overlap": true,
+      "All recovered probabilities reproduced": true,
+      "All recovered probabilities within bounds": true,
+      "Final calibration mapping nondecreasing": true,
+      "All nontraining probabilities reproduced": true,
+      "All non-earnings components reproduced": true,
+      "All four component percentiles reproduced": true,
+      "Earnings-only score independently reproduced": true,
+      "All composite scores reproduced": true,
+      "All composite scores within bounds": true,
+      "Component counts independently reproduced": true,
+      "Opportunity tiers independently reproduced": true,
+      "Exactly 24353 usable composite scores": true,
+      "Exactly 2325 insufficient-component scores": true,
+      "Confidence independently reproduced": true,
+      "Program length screening reproduced": true,
+      "Sub-baccalaureate screening reproduced": true,
+      "All current model reason strings reproduced": true,
+      "SHAP additivity independently verified": true,
+      "All program explanations reproduced": true,
+      "Original held-out metrics reproduced": true,
+      "Recovered held-out metrics reproduced": true,
+      "Original confusion matrix reproduced": true,
+      "Recovered confusion matrix population reconciles": true,
+      "Primary calibration metric improved": true,
+      "All twenty preserved nonkey fields match": true,
+      "Original export schema preserved": true,
+      "Recovered export shape correct": true,
+      "Export sorted by descending score": true,
+      "CSV roundtrip shape preserved": true,
+      "CSV roundtrip column ordering preserved": true,
+      "All 29 CSV roundtrip fields match": true,
+      "Calibrator serialization roundtrip verified": true,
+      "All original source fingerprints unchanged": true,
+      "No recovery artifacts exported": true
+    }
+  },
+  "methodology_limitations": [
+    "The original LightGBM hyperparameter selection and OOF evaluation are not fully nested.",
+    "Calibration cross-fitting separates institutions at the calibration stage but does not regenerate underlying LightGBM OOF predictions.",
+    "Potential aggregate earnings feature leakage remains outside the scope of calibration recovery.",
+    "Score-only programs have no observed target outcomes and cannot support direct accuracy or calibration evaluation.",
+    "The earnings target is a locally adjusted earnings benchmark proxy rather than an official Workforce Pell eligibility determination.",
+    "Composite opportunity scores are relative percentile-based indices, not probabilities.",
+    "Confidence classifications represent source availability rather than statistical confidence.",
+    "Program length and sub-baccalaureate flags are screening indicators rather than complete regulatory eligibility determinations.",
+    "The held-out dataset has previously been evaluated and is not a newly collected independent confirmation dataset."
+  ],
+  "lightgbm_retrained": false,
+  "heldout_targets_used_for_fitting": false,
+  "heldout_targets_used_for_method_selection": false,
+  "audit_only_calibrators_fitted": 6,
+  "artifact_export": {
+    "exported_at_utc": "2026-12-11T17:53:41.735845+00:00",
+    "export_directory": "models/opportunity_score/calibration_recovery",
+    "independent_validation_completed": true,
+    "saved_artifact_reload_validation_completed": false
+  }
+}
